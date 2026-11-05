@@ -15,6 +15,7 @@ A KDE Plasma 6 plasmoid that displays the current status of NixOS channels direc
 - **Interactive Channel List**: Select the monitored channel directly from the channel overview
 - **Automatic Refresh**: Configurable update interval
 - **Visual Status Indicators**: Color-coded status
+- **Build Problem Warnings**: Show build problems per channel and highlight the selected channel in red
 - **Configurable Warning Threshold**: Choose when stale channels should be highlighted
 - **Optional Update Notifications**: Get notified when the selected channel moves to a new commit
 - **Bilingual Support**: German and English interface
@@ -124,12 +125,21 @@ cd src
 zip -r ../org.kde.plasma.nixos.channelstatus.plasmoid *
 ```
 
+### Logic Tests
+
+With Node.js installed, run from the repository root:
+
+```bash
+node --test tests/logic.test.js
+```
+
 ## API Data Source
 
 This widget fetches data from the official NixOS Prometheus API:
 
 - Channel update times: `https://prometheus.nixos.org/api/v1/query?query=channel_update_time`
 - Channel revisions: `https://prometheus.nixos.org/api/v1/query?query=channel_revision`
+- Build failures: `https://prometheus.nixos.org/api/v1/query?query=hydra_job_failed`
 
 Web interface reference: [https://status.nixos.org/](https://status.nixos.org/)
 

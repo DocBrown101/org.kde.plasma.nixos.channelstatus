@@ -76,17 +76,16 @@ function fetchChannelsStatus(callback, lang) {
 
         fetchAPI("https://prometheus.nixos.org/api/v1/query?query=channel_revision", function(revResult) {
             var revisionData = revResult.status === "success" && isValidPrometheusResponse(revResult.data) ? revResult.data : null;
-            var channels = parseAllChannels(
-                updateResult.data,
-                revisionData,
-                lang
-            );
+            fetchAPI("https://prometheus.nixos.org/api/v1/query?query=hydra_job_failed", function(buildResult) {
+                var buildData = buildResult.status === "success" && isValidPrometheusResponse(buildResult.data) ? buildResult.data : null;
+                var channels = parseAllChannels(updateResult.data, revisionData, lang, buildData);
 
-            callback({
-                status: "success",
-                channels: channels,
-                revisionStatus: revResult.status
-            });
+                callback({
+                    status: "success",
+                    channels: channels,
+                    revisionStatus: revResult.status
+                });
+            }, lang);
         }, lang);
     }, lang);
 }
@@ -132,6 +131,7 @@ function findChannelStatusInList(channels, version, lang) {
                 timestamp: channels[i].timestamp,
                 commit: channels[i].commit,
                 fullCommit: channels[i].fullCommit,
+                buildProblem: channels[i].buildProblem,
                 status: "success",
                 channel: channelName
             };
@@ -162,7 +162,7 @@ function updateRelativeTimes(channels, lang) {
     });
 }
 
-function parseAllChannels(updateData, revisionData, lang) {
+function parseAllChannels(updateData, revisionData, lang, buildData) {
     if (!isValidPrometheusResponse(updateData)) return [];
 
     var revisionMap = {};
@@ -172,8 +172,18 @@ function parseAllChannels(updateData, revisionData, lang) {
             var revision = item.metric.revision || "";
             revisionMap[item.metric.channel] = {
                 commit: revision.substring(0, 7),
-                fullCommit: revision
+                fullCommit: revision,
+                status: item.metric.status
             };
+        });
+    }
+
+    var buildProblemMap = {};
+    if (isValidPrometheusResponse(buildData)) {
+        buildData.data.result.forEach(function(item) {
+            if (!item.metric || !item.metric.channel || !item.value || item.value.length < 2) return;
+            if (item.value[1] !== "0" && item.value[1] !== "1") return;
+            buildProblemMap[item.metric.channel] = item.value[1] === "1";
         });
     }
 
@@ -190,6 +200,7 @@ function parseAllChannels(updateData, revisionData, lang) {
 
         var date = new Date(timestamp * 1000);
         var revision = revisionMap[channelName] || {commit: "", fullCommit: ""};
+        var buildProblem = buildProblemMap[channelName];
 
         return {
             channel: channelName,
@@ -197,7 +208,8 @@ function parseAllChannels(updateData, revisionData, lang) {
             rawDateTime: date.toISOString(),
             timestamp: timestamp,
             commit: revision.commit,
-            fullCommit: revision.fullCommit
+            fullCommit: revision.fullCommit,
+            buildProblem: revision.status === "unmaintained" ? false : (buildProblem === undefined ? null : buildProblem)
         };
     }).filter(function(channel) {
         return channel !== null;

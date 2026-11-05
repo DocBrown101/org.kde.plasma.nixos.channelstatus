@@ -9,6 +9,7 @@ PlasmoidItem {
     id: root
 
     property var channelStatus: ({
+        buildProblem: null,
         channel: "",
         commit: "",
         fullCommit: "",
@@ -312,12 +313,24 @@ PlasmoidItem {
                                 spacing: Kirigami.Units.largeSpacing
                                 
                                 // Channel Name
-                                QQC2.Label {
+                                ColumnLayout {
                                     Layout.fillWidth: true
-                                    text: modelData.channel
-                                    font.bold: channelDelegate.selected
-                                    font.family: "monospace"
-                                    elide: Text.ElideRight
+                                    spacing: 0
+
+                                    QQC2.Label {
+                                        Layout.fillWidth: true
+                                        text: modelData.channel
+                                        font.bold: channelDelegate.selected
+                                        font.family: "monospace"
+                                        elide: Text.ElideRight
+                                    }
+
+                                    QQC2.Label {
+                                        visible: modelData.buildProblem === true
+                                        text: "Build problem"
+                                        color: Kirigami.Theme.negativeTextColor
+                                        font.pointSize: Kirigami.Theme.smallFont.pointSize
+                                    }
                                 }
                                 
                                 // Last Updated
@@ -591,6 +604,9 @@ PlasmoidItem {
 
     function getStatusColor() {
         if (root.channelStatus.status === "success") {
+            if (root.channelStatus.buildProblem === true) {
+                return Kirigami.Theme.negativeTextColor;
+            }
             if (isOlderThanThreshold(root.channelStatus.rawDateTime, root.warningThresholdHours)) {
                 return "#ff9500";
             }
