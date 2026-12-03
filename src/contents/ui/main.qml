@@ -21,7 +21,9 @@ PlasmoidItem {
         timestamp: 0
     })
     property var allChannelsData: []
-    readonly property var visibleChannels: Logic.filterChannels(root.allChannelsData, root.hideEndOfLifeChannels)
+    readonly property var visibleChannels: Logic.filterChannels(root.allChannelsData,
+                                                                root.hideEndOfLifeChannels,
+                                                                root.hideDeprecatedChannels)
     property string allChannelsStatus: "loading"
     property int retryCount: 0
     property int maxRetries: 5
@@ -32,16 +34,12 @@ PlasmoidItem {
     property string configLanguage: Plasmoid.configuration.language || "auto"
     property bool notifyOnChannelUpdate: Plasmoid.configuration.notifyOnChannelUpdate
     property bool hideEndOfLifeChannels: Plasmoid.configuration.hideEndOfLifeChannels
+    property bool hideDeprecatedChannels: Plasmoid.configuration.hideDeprecatedChannels
     property int warningThresholdHours: Plasmoid.configuration.warningThresholdHours || 48
     property int refreshGeneration: 0
     property bool hasSeenSelectedCommit: false
     property string lastKnownSelectedCommit: ""
-    property string currentLanguage: {
-        if (configLanguage === "auto") {
-            return Qt.locale().name.startsWith("de") ? "de" : "en";
-        }
-        return configLanguage;
-    }
+    readonly property string currentLanguage: Logic.resolveLanguage(root.configLanguage, Qt.locale().name)
 
     function tr(de, en) {
         var text = currentLanguage === "de" ? de : en;

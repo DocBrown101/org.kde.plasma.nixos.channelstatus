@@ -63,6 +63,7 @@ After adding the widget to your panel, configure it by right-clicking and select
 - **Warning Threshold**: Set after how many hours without an update the channel should be highlighted (default: 48)
 - **Update Notifications**: Optionally show a Plasma notification when the selected channel changes commit
 - **Hide End-of-Life Channels**: Hide these channels from the overview by default without changing the selected channel
+- **Hide Deprecated Channels**: Optionally hide deprecated channels from the overview without changing the selected channel (off by default)
 - **Language**: Choose interface language (auto-detect, German, or English)
 
 ### Compact View

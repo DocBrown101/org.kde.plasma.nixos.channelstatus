@@ -1,3 +1,10 @@
+function resolveLanguage(language, localeName) {
+    if (!language || language === "auto") {
+        return localeName.startsWith("de") ? "de" : "en";
+    }
+    return language;
+}
+
 function tr(lang, de, en) {
     if (arguments.length === 3) {
         return lang === "de" ? de : en;
@@ -162,10 +169,13 @@ function updateRelativeTimes(channels, lang) {
     });
 }
 
-function filterChannels(channels, hideEndOfLifeChannels) {
-    return hideEndOfLifeChannels ? channels.filter(function(channel) {
-        return channel.lifecycleStatus !== "unmaintained";
-    }) : channels;
+function filterChannels(channels, hideEndOfLifeChannels, hideDeprecatedChannels) {
+    if (!hideEndOfLifeChannels && !hideDeprecatedChannels) return channels;
+
+    return channels.filter(function(channel) {
+        return (!hideEndOfLifeChannels || channel.lifecycleStatus !== "unmaintained") &&
+               (!hideDeprecatedChannels || channel.lifecycleStatus !== "deprecated");
+    });
 }
 
 function parseAllChannels(updateData, revisionData, lang, buildData) {

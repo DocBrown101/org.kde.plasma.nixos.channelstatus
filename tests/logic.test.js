@@ -27,6 +27,15 @@ function loadLogic() {
     return context;
 }
 
+test("the selected language overrides the locale unless set to Auto", () => {
+    const context = loadLogic();
+    assert.equal(context.resolveLanguage("de", "en_US"), "de");
+    assert.equal(context.resolveLanguage("en", "de_DE"), "en");
+    assert.equal(context.resolveLanguage("auto", "de_AT"), "de");
+    assert.equal(context.resolveLanguage("auto", "fr_FR"), "en");
+    assert.equal(context.resolveLanguage("", "de_DE"), "de");
+});
+
 test("build failures match channels and exclude unmaintained releases", () => {
     const context = loadLogic();
     const builds = response([
@@ -45,7 +54,7 @@ test("build failures match channels and exclude unmaintained releases", () => {
     assert.equal(selected.fullCommit, "abcdef123456");
 });
 
-test("the list filter hides only end-of-life channels and leaves the cache intact", () => {
+test("the list filters hide end-of-life and deprecated channels independently without changing the cache", () => {
     const context = loadLogic();
     const updateData = response([...updates.data.result, sample("nixos-26.11", "1700000000")]);
     const revisionData = response([
@@ -53,21 +62,25 @@ test("the list filter hides only end-of-life channels and leaves the cache intac
         sample("nixos-26.11", "1", { status: "deprecated" })
     ]);
     const channels = context.parseAllChannels(updateData, revisionData, "en");
-    const visible = context.filterChannels(channels, true);
+    for (const [hideEndOfLife, hideDeprecated, expected] of [
+        [false, false, ["nixos-25.11", "nixos-26.05", "nixos-26.11", "nixos-unstable"]],
+        [true, false, ["nixos-26.05", "nixos-26.11", "nixos-unstable"]],
+        [false, true, ["nixos-25.11", "nixos-26.05", "nixos-unstable"]],
+        [true, true, ["nixos-26.05", "nixos-unstable"]]
+    ]) {
+        const visible = context.filterChannels(channels, hideEndOfLife, hideDeprecated);
+        assert.deepEqual(Array.from(visible, channel => channel.channel), expected);
+    }
 
-    assert.deepEqual(Array.from(visible, channel => channel.channel), [
-        "nixos-26.05", "nixos-26.11", "nixos-unstable"
-    ]);
-    assert.equal(visible.find(channel => channel.channel === "nixos-26.11").lifecycleStatus, "deprecated");
-    assert.equal(context.filterChannels(channels, false).length, 4);
     assert.equal(context.findChannelStatusInList(channels, "25.11", "en").status, "success");
+    assert.equal(context.findChannelStatusInList(channels, "26.11", "en").status, "success");
 });
 
 test("channels without lifecycle data stay visible", () => {
     const context = loadLogic();
     for (const revisionData of [null, response([sample("nixos-25.11", "1")])]) {
         const channels = context.parseAllChannels(updates, revisionData, "en");
-        assert.equal(context.filterChannels(channels, true).length, 3);
+        assert.equal(context.filterChannels(channels, true, true).length, 3);
     }
 });
 
