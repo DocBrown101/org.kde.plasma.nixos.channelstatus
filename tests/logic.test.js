@@ -45,6 +45,32 @@ test("build failures match channels and exclude unmaintained releases", () => {
     assert.equal(selected.fullCommit, "abcdef123456");
 });
 
+test("the list filter hides only end-of-life channels and leaves the cache intact", () => {
+    const context = loadLogic();
+    const updateData = response([...updates.data.result, sample("nixos-26.11", "1700000000")]);
+    const revisionData = response([
+        ...revisions.data.result,
+        sample("nixos-26.11", "1", { status: "deprecated" })
+    ]);
+    const channels = context.parseAllChannels(updateData, revisionData, "en");
+    const visible = context.filterChannels(channels, true);
+
+    assert.deepEqual(Array.from(visible, channel => channel.channel), [
+        "nixos-26.05", "nixos-26.11", "nixos-unstable"
+    ]);
+    assert.equal(visible.find(channel => channel.channel === "nixos-26.11").lifecycleStatus, "deprecated");
+    assert.equal(context.filterChannels(channels, false).length, 4);
+    assert.equal(context.findChannelStatusInList(channels, "25.11", "en").status, "success");
+});
+
+test("channels without lifecycle data stay visible", () => {
+    const context = loadLogic();
+    for (const revisionData of [null, response([sample("nixos-25.11", "1")])]) {
+        const channels = context.parseAllChannels(updates, revisionData, "en");
+        assert.equal(context.filterChannels(channels, true).length, 3);
+    }
+});
+
 test("missing or invalid build data stays unknown", () => {
     const context = loadLogic();
     for (const builds of [null, {}, response([]), response([

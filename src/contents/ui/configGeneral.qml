@@ -9,6 +9,7 @@ ColumnLayout {
     property alias cfg_channelVersion: channelVersionField.text
     property alias cfg_updateInterval: updateIntervalSpinBox.value
     property alias cfg_notifyOnChannelUpdate: notifyOnChannelUpdateCheckBox.checked
+    property alias cfg_hideEndOfLifeChannels: hideEndOfLifeChannelsCheckBox.checked
     property alias cfg_warningThresholdHours: warningThresholdSpinBox.value
     property string cfg_language
     
@@ -105,6 +106,12 @@ ColumnLayout {
             QQC2.ToolTip.text: "Zeigt eine Plasma-Benachrichtigung, wenn sich der Commit des ausgewählten Channels ändert.\nShows a Plasma notification when the selected channel commit changes."
         }
         
+        QQC2.CheckBox {
+            id: hideEndOfLifeChannelsCheckBox
+            Kirigami.FormData.label: "Channel-Liste / Channel list:"
+            text: "End-of-Life-Channels ausblenden / Hide end-of-life channels"
+        }
+
         Item {
             Kirigami.FormData.isSection: true
             height: Kirigami.Units.largeSpacing

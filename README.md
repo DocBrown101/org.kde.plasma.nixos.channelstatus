@@ -62,6 +62,7 @@ After adding the widget to your panel, configure it by right-clicking and select
 - **Update Interval**: Set the refresh frequency in minutes (5-1440, default: 30)
 - **Warning Threshold**: Set after how many hours without an update the channel should be highlighted (default: 48)
 - **Update Notifications**: Optionally show a Plasma notification when the selected channel changes commit
+- **Hide End-of-Life Channels**: Hide these channels from the overview by default without changing the selected channel
 - **Language**: Choose interface language (auto-detect, German, or English)
 
 ### Compact View
@@ -77,7 +78,7 @@ The compact panel view displays:
 Expand the widget to see:
 
 - Detailed status for your selected channel
-- Complete interactive list of all NixOS channels
+- Interactive channel list with Deprecated and End of life labels
 - Clickable commit hashes linking to GitHub
 - Refresh and "Nix Channel Status" web buttons
 - Countdown to next automatic update

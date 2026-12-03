@@ -162,6 +162,12 @@ function updateRelativeTimes(channels, lang) {
     });
 }
 
+function filterChannels(channels, hideEndOfLifeChannels) {
+    return hideEndOfLifeChannels ? channels.filter(function(channel) {
+        return channel.lifecycleStatus !== "unmaintained";
+    }) : channels;
+}
+
 function parseAllChannels(updateData, revisionData, lang, buildData) {
     if (!isValidPrometheusResponse(updateData)) return [];
 
@@ -209,6 +215,7 @@ function parseAllChannels(updateData, revisionData, lang, buildData) {
             timestamp: timestamp,
             commit: revision.commit,
             fullCommit: revision.fullCommit,
+            lifecycleStatus: revision.status,
             buildProblem: revision.status === "unmaintained" ? false : (buildProblem === undefined ? null : buildProblem)
         };
     }).filter(function(channel) {

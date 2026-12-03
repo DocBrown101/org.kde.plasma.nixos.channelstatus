@@ -21,6 +21,7 @@ PlasmoidItem {
         timestamp: 0
     })
     property var allChannelsData: []
+    readonly property var visibleChannels: Logic.filterChannels(root.allChannelsData, root.hideEndOfLifeChannels)
     property string allChannelsStatus: "loading"
     property int retryCount: 0
     property int maxRetries: 5
@@ -30,6 +31,7 @@ PlasmoidItem {
     property int updateInterval: Plasmoid.configuration.updateInterval
     property string configLanguage: Plasmoid.configuration.language || "auto"
     property bool notifyOnChannelUpdate: Plasmoid.configuration.notifyOnChannelUpdate
+    property bool hideEndOfLifeChannels: Plasmoid.configuration.hideEndOfLifeChannels
     property int warningThresholdHours: Plasmoid.configuration.warningThresholdHours || 48
     property int refreshGeneration: 0
     property bool hasSeenSelectedCommit: false
@@ -288,14 +290,14 @@ PlasmoidItem {
                     
                     ListView {
                         id: channelListView
-                        model: root.allChannelsData
+                        model: root.visibleChannels
                         spacing: 0
                         delegate: Rectangle {
                             id: channelDelegate
                             property bool selected: modelData.channel === root.currentChannelName()
 
                             width: ListView.view.width
-                            height: Kirigami.Units.gridUnit * 3
+                            height: Math.max(Kirigami.Units.gridUnit * 3, channelRow.implicitHeight + 2 * Kirigami.Units.smallSpacing)
                             color: selected ? Qt.rgba(Kirigami.Theme.highlightColor.r, Kirigami.Theme.highlightColor.g, Kirigami.Theme.highlightColor.b, 0.18) : (index % 2 === 0 ? Kirigami.Theme.backgroundColor : Qt.rgba(Kirigami.Theme.backgroundColor.r, Kirigami.Theme.backgroundColor.g, Kirigami.Theme.backgroundColor.b, 0.5))
 
                             MouseArea {
@@ -306,6 +308,7 @@ PlasmoidItem {
                             }
 
                             RowLayout {
+                                id: channelRow
                                 anchors.fill: parent
                                 anchors.margins: Kirigami.Units.smallSpacing
                                 anchors.leftMargin: Kirigami.Units.largeSpacing
@@ -323,6 +326,14 @@ PlasmoidItem {
                                         font.bold: channelDelegate.selected
                                         font.family: "monospace"
                                         elide: Text.ElideRight
+                                    }
+
+                                    QQC2.Label {
+                                        visible: text !== ""
+                                        text: modelData.lifecycleStatus === "deprecated" ? "Deprecated"
+                                              : modelData.lifecycleStatus === "unmaintained" ? "End of life" : ""
+                                        color: modelData.lifecycleStatus === "deprecated" ? Kirigami.Theme.neutralTextColor : Kirigami.Theme.negativeTextColor
+                                        font.pointSize: Kirigami.Theme.smallFont.pointSize
                                     }
 
                                     QQC2.Label {
@@ -374,6 +385,9 @@ PlasmoidItem {
                         
                         QQC2.Label {
                             anchors.centerIn: parent
+                            width: parent.width - 2 * Kirigami.Units.largeSpacing
+                            wrapMode: Text.WordWrap
+                            horizontalAlignment: Text.AlignHCenter
                             visible: channelListView.count === 0
                             text: getAllChannelsEmptyText()
                             color: root.allChannelsStatus === "error" ? Kirigami.Theme.negativeTextColor : Kirigami.Theme.disabledTextColor
@@ -556,6 +570,9 @@ PlasmoidItem {
         }
         if (root.allChannelsStatus === "empty") {
             return tr("Keine Channel-Daten verfügbar", "No channel data available");
+        }
+        if (root.allChannelsData.length > 0 && root.visibleChannels.length === 0) {
+            return tr("Alle Channels sind durch den Filter ausgeblendet", "All channels are hidden by the filter");
         }
         return tr("Lade Channel-Daten ...", "Loading channel data...");
     }

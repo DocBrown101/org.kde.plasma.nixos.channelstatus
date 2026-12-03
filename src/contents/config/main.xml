@@ -7,7 +7,7 @@
 
   <group name="General">
     <entry name="channelVersion" type="String">
-      <default>26.05</default>
+      <default>26.11</default>
     </entry>
     <entry name="updateInterval" type="Int">
       <default>30</default>
@@ -19,6 +19,9 @@
     </entry>
     <entry name="notifyOnChannelUpdate" type="Bool">
       <default>false</default>
+    </entry>
+    <entry name="hideEndOfLifeChannels" type="Bool">
+      <default>true</default>
     </entry>
     <entry name="warningThresholdHours" type="Int">
       <default>48</default>
