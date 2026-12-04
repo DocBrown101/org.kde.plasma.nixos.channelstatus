@@ -33,7 +33,41 @@ A KDE Plasma 6 plasmoid that displays the current status of NixOS channels direc
    - Or run: `kpackagetool6 -t Plasma/Applet -i org.kde.plasma.nixos.channelstatus.plasmoid`
 4. Add the widget to your desktop or panel by right-clicking and selecting "Add Widgets..."
 
-### Method 2: Build from Source
+### Method 2: Install with Nix
+
+The package flake supports `x86_64-linux` and `aarch64-linux`. You need a Plasma 6 session and Nix with flakes enabled.
+
+**Home Manager (declarative):** Add the widget to the `inputs` in your `flake.nix`:
+
+```nix
+inputs.nixos-channelstatus = {
+  url = "github:DocBrown101/org.kde.plasma.nixos.channelstatus";
+  inputs.nixpkgs.follows = "nixpkgs";
+};
+```
+
+In the example above, `nixpkgs` is the input in your own flake. Pass it and the other inputs to Home Manager with `extraSpecialArgs = { inherit inputs; };` (use `home-manager.extraSpecialArgs` if Home Manager is a NixOS module). Then add the package in your Home Manager configuration:
+
+```nix
+{ inputs, pkgs, ... }:
+{
+  home.packages = [
+    inputs.nixos-channelstatus.packages.${pkgs.stdenv.hostPlatform.system}.default
+  ];
+}
+```
+
+Apply your configuration as usual. To update the widget, run `nix flake update nixos-channelstatus` in your configuration directory and apply it again.
+
+**Without Home Manager:** Install it into your user profile:
+
+```bash
+nix profile install github:DocBrown101/org.kde.plasma.nixos.channelstatus
+```
+
+After installation, add **NixOS Channel-Status** via Plasma's **Add Widgets…** menu. If it does not appear, log out and back in so Plasma can pick up the profile's data paths.
+
+### Method 3: Build from Source
 
 1. Clone this repository:
 
